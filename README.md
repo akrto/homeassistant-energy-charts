@@ -94,6 +94,13 @@ Individual sensors are created for each available energy source:
 - `sensor.energy_charts_{country}_wind_total` - Onshore + offshore wind
 - `sensor.energy_charts_{country}_hydro_total` - All hydro sources combined
 - `sensor.energy_charts_{country}_fossil_total` - All fossil fuels combined
+- `sensor.energy_charts_{country}_solar_share` - Solar share of total production (%)
+- `sensor.energy_charts_{country}_wind_share` - Wind share of total production (%)
+- `sensor.energy_charts_{country}_hydro_share` - Hydro share of total production (%)
+- `sensor.energy_charts_{country}_fossil_share` - Fossil share of total production (%)
+- `sensor.energy_charts_{country}_nuclear_share` - Nuclear share of total production (%)
+
+Category share sensors report each category's percentage of total production.
 
 ## Sensor Attributes
 

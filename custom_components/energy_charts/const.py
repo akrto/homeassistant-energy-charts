@@ -159,6 +159,11 @@ SENSOR_SOLAR_TOTAL: Final = "solar_total"
 SENSOR_WIND_TOTAL: Final = "wind_total"
 SENSOR_HYDRO_TOTAL: Final = "hydro_total"
 SENSOR_FOSSIL_TOTAL: Final = "fossil_total"
+SENSOR_SOLAR_SHARE: Final = "solar_share"
+SENSOR_WIND_SHARE: Final = "wind_share"
+SENSOR_HYDRO_SHARE: Final = "hydro_share"
+SENSOR_FOSSIL_SHARE: Final = "fossil_share"
+SENSOR_NUCLEAR_SHARE: Final = "nuclear_share"
 
 # State Classes
 STATE_CLASS_MEASUREMENT: Final = "measurement"

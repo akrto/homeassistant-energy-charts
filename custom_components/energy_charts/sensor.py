@@ -38,13 +38,18 @@ from .const import (
     DEVICE_CLASS_POWER,
     DOMAIN,
     SENSOR_FOSSIL_TOTAL,
+    SENSOR_FOSSIL_SHARE,
     SENSOR_HYDRO_TOTAL,
+    SENSOR_HYDRO_SHARE,
+    SENSOR_NUCLEAR_SHARE,
     SENSOR_RENEWABLE_SHARE,
+    SENSOR_SOLAR_SHARE,
     SENSOR_SOLAR_TOTAL,
     SENSOR_TOTAL_FOSSIL,
     SENSOR_TOTAL_NUCLEAR,
     SENSOR_TOTAL_PRODUCTION,
     SENSOR_TOTAL_RENEWABLE,
+    SENSOR_WIND_SHARE,
     SENSOR_WIND_TOTAL,
     SOURCE_ICONS,
     STATE_CLASS_MEASUREMENT,
@@ -109,6 +114,41 @@ async def async_setup_entry(
                 EnergyChartsWindTotalSensor(coordinator, entry),
                 EnergyChartsHydroTotalSensor(coordinator, entry),
                 EnergyChartsFossilTotalSensor(coordinator, entry),
+                EnergyChartsCategoryShareSensor(
+                    coordinator,
+                    entry,
+                    SENSOR_SOLAR_SHARE,
+                    "Solar Share",
+                    "mdi:solar-power",
+                ),
+                EnergyChartsCategoryShareSensor(
+                    coordinator,
+                    entry,
+                    SENSOR_WIND_SHARE,
+                    "Wind Share",
+                    "mdi:wind-turbine",
+                ),
+                EnergyChartsCategoryShareSensor(
+                    coordinator,
+                    entry,
+                    SENSOR_HYDRO_SHARE,
+                    "Hydro Share",
+                    "mdi:water",
+                ),
+                EnergyChartsCategoryShareSensor(
+                    coordinator,
+                    entry,
+                    SENSOR_FOSSIL_SHARE,
+                    "Fossil Share",
+                    "mdi:factory",
+                ),
+                EnergyChartsCategoryShareSensor(
+                    coordinator,
+                    entry,
+                    SENSOR_NUCLEAR_SHARE,
+                    "Nuclear Share",
+                    "mdi:radioactive",
+                ),
             ]
         )
 
@@ -635,3 +675,30 @@ class EnergyChartsFossilTotalSensor(EnergyChartsBaseSensor):
     def native_value(self) -> float | None:
         """Return the state of the sensor."""
         return self.coordinator.data.get("categories", {}).get(SENSOR_FOSSIL_TOTAL)
+
+
+class EnergyChartsCategoryShareSensor(EnergyChartsBaseSensor):
+    """Sensor for a production category's share of total production."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UNIT_PERCENT
+
+    def __init__(
+        self,
+        coordinator: EnergyChartsDataUpdateCoordinator,
+        entry: ConfigEntry,
+        share_key: str,
+        name: str,
+        icon: str,
+    ) -> None:
+        """Initialize the category share sensor."""
+        super().__init__(coordinator, entry)
+        self._share_key = share_key
+        self._attr_unique_id = f"{DOMAIN}_{self._country}_{share_key}"
+        self._attr_name = name
+        self._attr_icon = icon
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the category share percentage."""
+        return self.coordinator.data.get("categories", {}).get(self._share_key)

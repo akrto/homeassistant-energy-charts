@@ -31,13 +31,18 @@ from .const import (
     NUCLEAR_SOURCES,
     RENEWABLE_SOURCES,
     SENSOR_FOSSIL_TOTAL,
+    SENSOR_FOSSIL_SHARE,
     SENSOR_HYDRO_TOTAL,
+    SENSOR_HYDRO_SHARE,
+    SENSOR_NUCLEAR_SHARE,
     SENSOR_RENEWABLE_SHARE,
+    SENSOR_SOLAR_SHARE,
     SENSOR_SOLAR_TOTAL,
     SENSOR_TOTAL_FOSSIL,
     SENSOR_TOTAL_NUCLEAR,
     SENSOR_TOTAL_PRODUCTION,
     SENSOR_TOTAL_RENEWABLE,
+    SENSOR_WIND_SHARE,
     SENSOR_WIND_TOTAL,
     SOURCE_CATEGORIES,
 )
@@ -158,7 +163,9 @@ class EnergyChartsDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data["aggregated"] = self._calculate_aggregated(data["sources"])
 
         # Calculate category sums
-        data["categories"] = self._calculate_categories(data["sources"])
+        data["categories"] = self._calculate_categories(
+            data["sources"], data["aggregated"]
+        )
 
         return data
 
@@ -216,12 +223,15 @@ class EnergyChartsDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return aggregated
 
     def _calculate_categories(
-        self, sources: dict[str, dict[str, Any]]
+        self,
+        sources: dict[str, dict[str, Any]],
+        aggregated: dict[str, float],
     ) -> dict[str, float]:
-        """Calculate category totals.
+        """Calculate category totals and production shares.
 
         Args:
             sources: Dictionary of source data
+            aggregated: Aggregated production values
 
         Returns:
             Dictionary of category totals
@@ -260,6 +270,21 @@ class EnergyChartsDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if key in sources and sources[key].get("value"):
                 fossil_total += sources[key]["value"]
         categories[SENSOR_FOSSIL_TOTAL] = round(fossil_total, 2)
+
+        total_production = aggregated.get(SENSOR_TOTAL_PRODUCTION, 0)
+        share_sources = (
+            (SENSOR_SOLAR_SHARE, solar_total),
+            (SENSOR_WIND_SHARE, wind_total),
+            (SENSOR_HYDRO_SHARE, hydro_total),
+            (SENSOR_FOSSIL_SHARE, fossil_total),
+            (SENSOR_NUCLEAR_SHARE, aggregated.get(SENSOR_TOTAL_NUCLEAR, 0)),
+        )
+        for share_key, source_total in share_sources:
+            categories[share_key] = (
+                round(source_total / total_production * 100, 2)
+                if total_production > 0
+                else 0.0
+            )
 
         return categories
 
