@@ -39,6 +39,7 @@ UPDATE_INTERVAL_MONTH: Final = timedelta(minutes=60)
 
 # Countries
 SUPPORTED_COUNTRIES: Final = {
+    "se": "Sweden",
     "de": "Germany",
     "at": "Austria",
     "ch": "Switzerland",
